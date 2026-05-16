@@ -33,4 +33,4 @@ build/
 .vscode/
 
 #Application.properties
-./bus-2/src/main/resources/application.properties
+bus-2/src/main/resources/application.properties

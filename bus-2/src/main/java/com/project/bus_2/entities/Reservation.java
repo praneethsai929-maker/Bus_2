@@ -4,19 +4,33 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import jakarta.persistence.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@Entity
 public class Reservation {
-    private Integer reservationId;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long reservationId;
+    @OneToOne
+    @JoinColumn(name="customer_id")
     private Customer customer;
+    @OneToOne
+    @JoinColumn(name="bus_schedule_id")
     private BusSchedule busSchedule;
-    private Integer timestamp;
+
+    private Long timestamp;
+
     private String departureDate;
+
     private Integer totalSeatBooked;
+
     private String seatNumbers;
+
     private String reservationStatus;
+
     private Integer totalPrice;
 }
