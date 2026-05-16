@@ -31,3 +31,6 @@ build/
 
 ### VS Code ###
 .vscode/
+
+#Application.properties
+./bus-2/src/main/resources/application.properties
