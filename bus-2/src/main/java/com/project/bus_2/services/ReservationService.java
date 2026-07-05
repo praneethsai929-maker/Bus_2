@@ -24,16 +24,25 @@ public class ReservationService {
     @Autowired
     private BusScheduleRepository busScheduleRepository;
 
+    @Autowired
+    private FareCalculationService fareCalculationService;
+
     public Reservation addReservation(Reservation reservation) {
         final Customer customer;
-        final boolean doesCustomerExist =customerRepository.existsByMobileOrEmail(reservation.getCustomer().getMobile(),reservation.getCustomer().getEmail());
+        final boolean doesCustomerExist = customerRepository.existsByMobileOrEmail(
+                reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail());
 
-        if (doesCustomerExist){
-            customer = customerRepository.findByMobileOrEmail(reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail()).orElseThrow();
-        }else{
-            customer =customerRepository.save(reservation.getCustomer());
+        if (doesCustomerExist) {
+            customer = customerRepository.findByMobileOrEmail(
+                    reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail()).orElseThrow();
+        } else {
+            customer = customerRepository.save(reservation.getCustomer());
         }
         reservation.setCustomer(customer);
+
+        int seatCount = reservation.getSeatNumbers().split(",").length;
+        reservation.setTotalPrice(fareCalculationService.calculate(reservation.getBusSchedule()) * seatCount);
+
         return reservationRepository.save(reservation);
     }
 
