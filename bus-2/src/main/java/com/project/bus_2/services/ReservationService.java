@@ -33,6 +33,9 @@ public class ReservationService {
     @Autowired
     private SeatLockService seatLockService;
 
+    @Autowired
+    private EmailService emailService;
+
     public Reservation addReservation(Reservation reservation, String bookerEmail) {
         List<Integer> seats = Arrays.stream(reservation.getSeatNumbers().split(","))
                 .map(String::trim).map(Integer::parseInt).toList();
@@ -54,6 +57,7 @@ public class ReservationService {
         seats.forEach(s -> seatLockService.releaseLock(
                 reservation.getBusSchedule().getScheduleId(), reservation.getDepartureDate(), s, bookerEmail));
 
+        try { emailService.sendConfirmation(saved); } catch (Exception ignored) {}
         return saved;
     }
 
