@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.List;
 @Service
 public class ReservationService {
@@ -27,23 +28,33 @@ public class ReservationService {
     @Autowired
     private FareCalculationService fareCalculationService;
 
-    public Reservation addReservation(Reservation reservation) {
+// services/ReservationService.java — add the lock check + email param to addReservation
+
+    @Autowired
+    private SeatLockService seatLockService;
+
+    public Reservation addReservation(Reservation reservation, String bookerEmail) {
+        List<Integer> seats = Arrays.stream(reservation.getSeatNumbers().split(","))
+                .map(String::trim).map(Integer::parseInt).toList();
+
+        seatLockService.assertLocksHeld(
+                reservation.getBusSchedule().getScheduleId(), reservation.getDepartureDate(), seats, bookerEmail);
+
         final Customer customer;
         final boolean doesCustomerExist = customerRepository.existsByMobileOrEmail(
                 reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail());
-
-        if (doesCustomerExist) {
-            customer = customerRepository.findByMobileOrEmail(
-                    reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail()).orElseThrow();
-        } else {
-            customer = customerRepository.save(reservation.getCustomer());
-        }
+        customer = doesCustomerExist
+                ? customerRepository.findByMobileOrEmail(reservation.getCustomer().getMobile(), reservation.getCustomer().getEmail()).orElseThrow()
+                : customerRepository.save(reservation.getCustomer());
         reservation.setCustomer(customer);
 
-        int seatCount = reservation.getSeatNumbers().split(",").length;
-        reservation.setTotalPrice(fareCalculationService.calculate(reservation.getBusSchedule()) * seatCount);
+        reservation.setTotalPrice(fareCalculationService.calculate(reservation.getBusSchedule()) * seats.size());
+        Reservation saved = reservationRepository.save(reservation);
 
-        return reservationRepository.save(reservation);
+        seats.forEach(s -> seatLockService.releaseLock(
+                reservation.getBusSchedule().getScheduleId(), reservation.getDepartureDate(), s, bookerEmail));
+
+        return saved;
     }
 
     public List<Reservation> getAllReservation(){
