@@ -23,4 +23,6 @@ public class BusRoute {
         private String cityTo;
 
         private Double distanceInKm;
+
+        private Double baseFare;
 }

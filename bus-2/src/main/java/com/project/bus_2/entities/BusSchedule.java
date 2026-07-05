@@ -29,4 +29,6 @@ public class BusSchedule {
     private Integer discount;
 
     private Integer processingFee;
+
+    private java.time.LocalDate scheduleDate;
 }
